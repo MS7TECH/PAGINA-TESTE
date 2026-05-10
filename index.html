@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento | MS7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FFFFFF; font-family: 'Montserrat', sans-serif; background-image: radial-gradient(at 10% 10%, rgba(212, 175, 55, 0.05) 0px, transparent 50%); }
+        .gold-text { color: #D4AF37; }
+        .gold-bg { background: linear-gradient(135deg, #D4AF37 0%, #F5E6A3 100%); }
+        .clean-card { background-color: #FDFDFD; border: 1px solid rgba(212, 175, 55, 0.15); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05); }
+        .form-input-container { position: relative; }
+        .form-input { border: 1px solid rgba(212, 175, 55, 0.2) !important; transition: 0.3s; padding-left: 2.75rem !important; }
+        .form-input:focus { border-color: #D4AF37 !important; box-shadow: 0 0 0 1px #D4AF37 !important; outline: none; }
+        .input-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #D4AF37; font-size: 1rem; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .day-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid #eee; font-size: 0.85rem; font-weight: 600; }
+        .day-free { background: #f0fdf4; color: #166534; border-color: #bbf7d0; } 
+        .day-selected { background: #D4AF37 !important; color: white !important; border-color: #D4AF37 !important; }
+        .time-slot { padding: 10px; border: 1px solid #eee; border-radius: 10px; text-align: center; cursor: pointer; font-size: 0.85rem; background: white; transition: 0.2s; }
+        .time-selected { background: #D4AF37; color: white; border-color: #D4AF37; }
+        .perfil-img { mask-image: linear-gradient(to right, black 70%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 70%, transparent 100%); object-fit: cover; object-position: top; }
+        @media (max-width: 1024px) { .perfil-img { mask-image: linear-gradient(to bottom, black 70%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%); height: 350px; width: 100%; } }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center min-h-screen">
+
+    <div class="mb-8 flex flex-col items-center gap-2 text-center">
+        <p class="text-[10px] gold-text font-bold uppercase tracking-[0.4em] mb-2">Design de Luxo</p>
+        <div class="flex gap-8 items-center justify-center">
+            <a href="https://www.instagram.com/janiellysulthananails?igsh=azdkcHU1MGczM3d4" target="_blank" class="hover:scale-125 transition-transform duration-300">
+                <i class="fa-brands fa-instagram text-[#D4AF37] text-2xl"></i>
+            </a>
+            <a href="https://api.whatsapp.com/send?phone=5571996333215" target="_blank" class="hover:scale-125 transition-transform duration-300">
+                <i class="fa-brands fa-whatsapp text-[#D4AF37] text-2xl"></i>
+            </a>
+        </div>
+    </div>
+
+    <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div class="flex flex-col lg:flex-row gap-6 items-center lg:items-start lg:pr-10">
+            <img src="foto_perfil.jpg" alt="Perfil" class="perfil-img w-full lg:w-1/2 rounded-3xl lg:rounded-none">
+            <div class="flex flex-col gap-6 mt-4 lg:mt-20">
+                <h2 class="text-4xl md:text-5xl font-light text-zinc-900 leading-tight text-center lg:text-left">
+                    Seu momento de brilhar começa aqui! <span class="font-semibold gold-text"> 💅</span>
+                </h2>
+                <p class="text-zinc-600 text-lg italic border-l-2 border-[#D4AF37] pl-4">"Unhas feitas, auto-estima renovada."</p>
+            </div>
+        </div>
+
+        <div class="w-full clean-card p-6 md:p-10 rounded-3xl space-y-6">
+            <h3 class="text-xl font-semibold gold-text text-center uppercase tracking-widest mb-6">Confirmar Agendamento</h3>
+
+            <div class="space-y-4">
+                <div class="form-input-container">
+                    <i class="fa-regular fa-user input-icon"></i>
+                    <input id="nome" type="text" placeholder="Seu Nome Completo" class="form-input w-full p-4 rounded-xl uppercase text-xs font-bold bg-zinc-50">
+                </div>
+                <div class="form-input-container">
+                    <i class="fa-brands fa-whatsapp input-icon"></i>
+                    <input id="whatsapp_input" type="tel" maxlength="15" oninput="this.value = phoneMask(this.value)" placeholder="(71) 00000-0000" class="form-input w-full p-4 rounded-xl text-xs font-bold bg-zinc-50">
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <label class="block text-xs font-bold text-zinc-400 uppercase mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles gold-text"></i> Serviços
+                </label>
+                <div id="listaServicos" class="grid grid-cols-1 gap-1 max-h-40 overflow-y-auto border border-zinc-100 rounded-xl p-2 bg-white text-[10px]">
+                    <label class="flex justify-between items-center p-3 border-b border-zinc-100">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" value="Manicure" data-price="50" onchange="calcTotal()" class="accent-[#D4AF37]">
+                            <span class="font-bold text-zinc-800 uppercase">Manicure Simples</span>
+                        </div>
+                        <span class="text-zinc-400 font-bold">R$ 50,00</span>
+                    </label>
+                    <label class="flex justify-between items-center p-3">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" value="Alongamento" data-price="150" onchange="calcTotal()" class="accent-[#D4AF37]">
+                            <span class="font-bold text-zinc-800 uppercase">Alongamento Fibra</span>
+                        </div>
+                        <span class="text-zinc-400 font-bold">R$ 150,00</span>
+                    </label>
+                </div>
+                <div class="mt-4">
+                    <div class="p-4 bg-zinc-900 rounded-xl flex justify-between items-center text-white">
+                        <span class="text-zinc-400 font-bold text-xs uppercase">Total:</span>
+                        <span id="totalDisplay" class="text-2xl font-bold gold-text">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t">
+                <div class="flex items-center justify-center mb-4 px-2">
+                    <label id="mesAnoAtual" class="block text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-regular fa-calendar gold-text"></i> SELECIONE O DIA
+                    </label>
+                </div>
+                <div id="calendarDays" class="calendar-grid"></div>
+            </div>
+
+            <div id="section-horarios" class="hidden space-y-4 pt-4 border-t border-zinc-100">
+                <label class="block text-xs font-bold text-zinc-400 uppercase text-center tracking-widest">
+                    Horários para <span id="display-date" class="gold-text">--/--</span>
+                </label>
+                <div id="time-slots" class="grid grid-cols-3 gap-2 pb-4"></div>
+
+                <button id="btnAgendar" onclick="finalizarAgendamento()" class="w-full bg-[#25D366] text-white font-black py-5 rounded-xl shadow-lg uppercase text-[11px] tracking-widest flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-circle-check text-lg"></i> <span>Solicitar via WhatsApp 💅</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let dataSelecionada = null, horaSelecionada = null;
+        
+        function phoneMask(v) {
+            v = v.replace(/\D/g, "");
+            if (v.length > 11) v = v.substring(0, 11);
+            v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+            v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+            return v;
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendarDays');
+            container.innerHTML = '';
+            const hoje = new Date();
+            for(let i=0; i<30; i++) {
+                let d = new Date();
+                d.setDate(hoje.getDate() + i);
+                const box = document.createElement('div');
+                box.className = `day-box day-free`;
+                box.innerText = d.getDate();
+                box.onclick = () => {
+                    document.querySelectorAll('.day-box').forEach(el => el.classList.remove('day-selected'));
+                    box.classList.add('day-selected');
+                    dataSelecionada = d.toLocaleDateString('pt-BR');
+                    carregarHorarios(dataSelecionada);
+                };
+                container.appendChild(box);
+            }
+        }
+
+        function carregarHorarios(data) {
+            document.getElementById('section-horarios').classList.remove('hidden');
+            document.getElementById('display-date').innerText = data;
+            const slotsDiv = document.getElementById('time-slots');
+            slotsDiv.innerHTML = '';
+            const horas = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
+            
+            horas.forEach(h => {
+                const btn = document.createElement('div');
+                btn.className = 'time-slot hover:gold-text';
+                btn.innerText = h;
+                btn.onclick = () => {
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('time-selected'));
+                    btn.classList.add('time-selected');
+                    horaSelecionada = h;
+                };
+                slotsDiv.appendChild(btn);
+            });
+        }
+
+        function calcTotal() {
+            let t = 0; 
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(c => t += parseFloat(c.dataset.price));
+            document.getElementById('totalDisplay').innerText = `R$ ${t.toFixed(2).replace('.', ',')}`;
+        }
+
+        function finalizarAgendamento() {
+            const n = document.getElementById('nome').value;
+            const svs = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+            const total = document.getElementById('totalDisplay').innerText;
+
+            if(!n || !dataSelecionada || !horaSelecionada || svs.length === 0) return alert("Preencha todos os campos! 💅");
+
+            const msg = `Novo Agendamento 💅\n\nNome: ${n.toUpperCase()}\nData: ${dataSelecionada}\nHora: ${horaSelecionada}\nServiços: ${svs.join(", ")}\nTotal: ${total}`;
+            window.location.href = `https://api.whatsapp.com/send?phone=5571996333215&text=${encodeURIComponent(msg)}`;
+        }
+
+        window.onload = renderCalendar;
+    </script>
+</body>
+</html>
